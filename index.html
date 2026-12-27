@@ -588,7 +588,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
     const ctx = circuitCanvas.getContext('2d');
     const tooltip = document.getElementById('circuit-tooltip');
 
-    // Control points inspired by a high-speed F1 circuit (Silverstone style)
     const rawCircuit = [
       { x: 0.22, y: 0.78, speed: 295, gear: 7, sector: 'S1', zone: 'Hamilton Straight' },
       { x: 0.36, y: 0.79, speed: 322, gear: 8, sector: 'S1', zone: 'DRS Detection' },
@@ -611,7 +610,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
       { x: 0.14, y: 0.74, speed: 145, gear: 3, sector: 'S3', zone: 'Vale Chicane' }
     ];
 
-    // Interpolate smooth points for rich hover precision
     let trackPoints = [];
     function buildTrackPoints() {
       trackPoints = [];
@@ -638,16 +636,12 @@ plt.<span class="py-fn">show</span>()</code></pre>
     function speedToColor(speed) {
       const min = 80, max = 335;
       const t = Math.max(0, Math.min(1, (speed - min) / (max - min)));
-      // Smooth blend: rose (#fb7185) -> pink (#f472b6) -> lavender (#c4b5fd) -> cyan (#67e8f9)
       if (t < 0.33) {
-        const k = t / 0.33;
-        return lerpColor([251, 113, 133], [244, 114, 182], k);
+        return lerpColor([251, 113, 133], [244, 114, 182], t / 0.33);
       } else if (t < 0.66) {
-        const k = (t - 0.33) / 0.33;
-        return lerpColor([244, 114, 182], [196, 181, 253], k);
+        return lerpColor([244, 114, 182], [196, 181, 253], (t - 0.33) / 0.33);
       } else {
-        const k = (t - 0.66) / 0.34;
-        return lerpColor([196, 181, 253], [103, 232, 249], k);
+        return lerpColor([196, 181, 253], [103, 232, 249], (t - 0.66) / 0.34);
       }
     }
 
@@ -672,7 +666,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
     function drawCircuit(w, h) {
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle telemetry grid
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
       ctx.lineWidth = 1;
       for (let x = 0; x < w; x += 40) {
@@ -682,7 +675,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
 
-      // Outer glow track base
       ctx.beginPath();
       trackPoints.forEach((p, idx) => {
         const px = p.nx * w, py = p.ny * h;
@@ -696,7 +688,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
       ctx.lineCap = 'round';
       ctx.stroke();
 
-      // Speed colored segments
       for (let i = 0; i < trackPoints.length; i++) {
         const p0 = trackPoints[i];
         const p1 = trackPoints[(i + 1) % trackPoints.length];
@@ -709,7 +700,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
         ctx.stroke();
       }
 
-      // Start/Finish marker
       const sf = trackPoints[0];
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
@@ -719,7 +709,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText('START / FINISH', sf.nx * w - 42, sf.ny * h + 22);
 
-      // Highlight hovered point
       if (hoveredIdx >= 0) {
         const hp = trackPoints[hoveredIdx];
         const hx = hp.nx * w, hy = hp.ny * h;
@@ -742,9 +731,7 @@ plt.<span class="py-fn">show</span>()</code></pre>
       let minDist = 30;
       let best = -1;
       trackPoints.forEach((p, idx) => {
-        const dx = p.nx * rect.width - mx;
-        const dy = p.ny * rect.height - my;
-        const d = Math.hypot(dx, dy);
+        const d = Math.hypot(p.nx * rect.width - mx, p.ny * rect.height - my);
         if (d < minDist) {
           minDist = d;
           best = idx;
@@ -767,10 +754,8 @@ plt.<span class="py-fn">show</span>()</code></pre>
         document.getElementById('live-sector-badge').textContent = pt.sector;
 
         tooltip.classList.remove('hidden');
-        const tx = Math.min(rect.width - 155, Math.max(10, mx + 14));
-        const ty = Math.max(10, my - 72);
-        tooltip.style.left = `${tx}px`;
-        tooltip.style.top = `${ty}px`;
+        tooltip.style.left = `${Math.min(rect.width - 155, Math.max(10, mx + 14))}px`;
+        tooltip.style.top = `${Math.max(10, my - 72)}px`;
       } else {
         tooltip.classList.add('hidden');
       }
@@ -828,7 +813,6 @@ plt.<span class="py-fn">show</span>()</code></pre>
             { label: 'Soft (S)', data: softPts, backgroundColor: '#fb7185', pointRadius: 5, pointHoverRadius: 7 },
             { label: 'Medium (M)', data: medPts, backgroundColor: '#fcd34d', pointRadius: 5, pointHoverRadius: 7 },
             { label: 'Hard (H)', data: hardPts, backgroundColor: '#e2e8f0', pointRadius: 5, pointHoverRadius: 7 },
-            // Trend lines
             { label: 'Tendencia Soft', data: linearTrend(softPts), type: 'line', borderColor: '#fb7185', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false, hidden: !showTrends },
             { label: 'Tendencia Medium', data: linearTrend(medPts), type: 'line', borderColor: '#fcd34d', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false, hidden: !showTrends },
             { label: 'Tendencia Hard', data: linearTrend(hardPts), type: 'line', borderColor: '#e2e8f0', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false, hidden: !showTrends }
